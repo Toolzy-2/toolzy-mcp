@@ -12,18 +12,22 @@ import { getSupabase } from "../lib/supabase";
 
 /** Plancher des frais de service (€). Figé en code côté site, sans seuil. */
 const PLATFORM_FEE_FLOOR = 3.0;
-/** Pourcentage de frais de service par défaut. */
-const DEFAULT_PLATFORM_FEE_PERCENTAGE = 20.0;
-/** Markup Toolzy sur la prime de base Tulip. */
-const INSURANCE_MARKUP = 0.25;
+/** Pourcentage de frais de service (platform_fees_config.percentage, 25 depuis le 2026-11-30). */
+const DEFAULT_PLATFORM_FEE_PERCENTAGE = 25.0;
+/** Markup Toolzy sur le coût Tulip réel. */
+const INSURANCE_MARKUP = 0.4;
 /** Plancher de marge Toolzy sur la prime (€/jour). */
-const INSURANCE_MARGIN_FLOOR_PER_DAY = 0.5;
+const INSURANCE_MARGIN_FLOOR_PER_DAY = 1;
+/** Surprime Tulip vol locataire (€/jour), facturée en plus de la grille. */
+const CLIENT_THEFT_SURCHARGE_PER_DAY = 0.5;
+/** Caution maximale (€) soumise à la surprime vol locataire. */
+const CLIENT_THEFT_SURCHARGE_MAX_CAUTION = 999;
 /** Pas d'arrondi de la prime retail/jour (€). */
 const INSURANCE_PREMIUM_STEP = 0.5;
 
 /**
- * Grille Tulip « Proposition n°2 avec Vol par le client » : caution (€) → prime
- * de base (€/jour). Le vol par le locataire est DÉJÀ inclus, aucun supplément.
+ * Grille Tulip « Proposition n°2 » : caution (€) → prime de base (€/jour), HORS
+ * surprime vol locataire, que Tulip facture en plus jusqu'à 999 € de caution.
  */
 const INSURANCE_GRID: { maxCaution: number; premiumPerDay: number }[] = [
   { maxCaution: 99, premiumPerDay: 1.5 },
@@ -43,10 +47,12 @@ function round2(value: number): number {
 function computeInsurancePremiumEuros(caution: number, days: number): number {
   if (!caution || caution <= 0 || !days || days <= 0) return 0;
   const tier = INSURANCE_GRID.find((t) => caution <= t.maxCaution);
-  const basePerDay = tier ? tier.premiumPerDay : 20.0;
-  const marginPerDay = Math.max(INSURANCE_MARGIN_FLOOR_PER_DAY, basePerDay * INSURANCE_MARKUP);
+  const surcharge =
+    caution <= CLIENT_THEFT_SURCHARGE_MAX_CAUTION ? CLIENT_THEFT_SURCHARGE_PER_DAY : 0;
+  const costPerDay = (tier ? tier.premiumPerDay : 20.0) + surcharge;
+  const marginPerDay = Math.max(INSURANCE_MARGIN_FLOOR_PER_DAY, costPerDay * INSURANCE_MARKUP);
   const retailPerDay =
-    Math.ceil((basePerDay + marginPerDay) / INSURANCE_PREMIUM_STEP) * INSURANCE_PREMIUM_STEP;
+    Math.ceil((costPerDay + marginPerDay) / INSURANCE_PREMIUM_STEP) * INSURANCE_PREMIUM_STEP;
   return round2(retailPerDay * days);
 }
 
