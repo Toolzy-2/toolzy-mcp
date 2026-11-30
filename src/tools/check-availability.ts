@@ -18,6 +18,10 @@ const DEFAULT_PLATFORM_FEE_PERCENTAGE = 25.0;
 const INSURANCE_MARKUP = 0.4;
 /** Plancher de marge Toolzy sur la prime (€/jour). */
 const INSURANCE_MARGIN_FLOOR_PER_DAY = 1;
+/** Caution maximale (€) des petites cautions, à marge fixe réduite. */
+const SMALL_CAUTION_MAX = 199;
+/** Marge fixe Toolzy (€/jour) sur les petites cautions. */
+const SMALL_CAUTION_MARGIN_PER_DAY = 0.5;
 /** Surprime Tulip vol locataire (€/jour), facturée en plus de la grille. */
 const CLIENT_THEFT_SURCHARGE_PER_DAY = 0.5;
 /** Caution maximale (€) soumise à la surprime vol locataire. */
@@ -50,7 +54,10 @@ function computeInsurancePremiumEuros(caution: number, days: number): number {
   const surcharge =
     caution <= CLIENT_THEFT_SURCHARGE_MAX_CAUTION ? CLIENT_THEFT_SURCHARGE_PER_DAY : 0;
   const costPerDay = (tier ? tier.premiumPerDay : 20.0) + surcharge;
-  const marginPerDay = Math.max(INSURANCE_MARGIN_FLOOR_PER_DAY, costPerDay * INSURANCE_MARKUP);
+  const marginPerDay =
+    caution <= SMALL_CAUTION_MAX
+      ? SMALL_CAUTION_MARGIN_PER_DAY
+      : Math.max(INSURANCE_MARGIN_FLOOR_PER_DAY, costPerDay * INSURANCE_MARKUP);
   const retailPerDay =
     Math.ceil((costPerDay + marginPerDay) / INSURANCE_PREMIUM_STEP) * INSURANCE_PREMIUM_STEP;
   return round2(retailPerDay * days);
