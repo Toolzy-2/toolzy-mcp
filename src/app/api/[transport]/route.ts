@@ -3,6 +3,7 @@ import { createRemoteJWKSet } from "jose";
 import { registerToolzyTools } from "@/lib/register";
 import { registerAuthenticatedTools } from "@/lib/registerAuthenticated";
 import { getAuthEnv } from "@/lib/auth/env";
+import { challengeScope } from "@/lib/auth/offlineAccess";
 import { decideAccess } from "@/lib/auth/protectedTools";
 import { createTokenVerifier, InvalidTokenError } from "@/lib/auth/verifyToken";
 import { getPool } from "@/lib/db/pool";
@@ -96,10 +97,10 @@ async function handle(request: Request): Promise<Response> {
       .catch(() => null);
     const decision = decideAccess(body, grantedScopes);
     if (decision.kind === "unauthenticated") {
-      return challenge(401, { scope: decision.scopes.join(" ") });
+      return challenge(401, { scope: challengeScope(decision.scopes) });
     }
     if (decision.kind === "insufficient_scope") {
-      return challenge(403, { error: "insufficient_scope", scope: decision.scopes.join(" ") });
+      return challenge(403, { error: "insufficient_scope", scope: challengeScope(decision.scopes) });
     }
 
     // Outils publics : limite par IP contre l'aspiration du catalogue.
