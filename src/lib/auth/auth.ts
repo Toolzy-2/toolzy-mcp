@@ -16,7 +16,12 @@ import { getAuthEnv, TOOLZY_SCOPES, UPSTREAM_PROVIDER_ID, type AuthEnv } from ".
  * - Vu de Supabase : un unique client OAuth confidentiel. Le jeton Supabase de
  *   l'utilisateur reste côté serveur ; il n'est jamais remis au client MCP.
  */
-const ACCESS_TOKEN_TTL_SECONDS = 300;
+/**
+ * Une heure : Muse refuse un jeton d'accès plus court, même avec un jeton de
+ * renouvellement. La révocation ne dépend pas de cette durée : chaque appel
+ * d'outil vérifie le consentement en base (checkGrant).
+ */
+const ACCESS_TOKEN_TTL_SECONDS = 3600;
 
 async function fetchSupabaseProfile(env: AuthEnv, accessToken: string | undefined) {
   if (!accessToken) return null;
@@ -76,8 +81,6 @@ function createAuth() {
         scopes: ["offline_access", ...TOOLZY_SCOPES],
         // Pas de fenêtre de rejeu d'un refresh token déjà tourné.
         refreshTokenReuseInterval: 0,
-        // Un jeton d'accès JWT ne peut pas être révoqué : sa durée de vie borne
-        // le délai pendant lequel une révocation reste sans effet.
         accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
       }),
       cimd({
