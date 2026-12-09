@@ -31,6 +31,8 @@ async function fetchSupabaseProfile(env: AuthEnv, accessToken: string | undefine
   return mapSupabaseProfile(await response.json());
 }
 
+const ORIGIN_BOUND_CLIENT_FIELDS = ["post_logout_redirect_uris"] as const;
+
 function createAuth() {
   const env = getAuthEnv();
   const supabaseAuth = `${env.SUPABASE_URL}/auth/v1`;
@@ -81,6 +83,12 @@ function createAuth() {
       cimd({
         fetchClientMetadataResource,
         metadataProfile: "mcp-2026-07-28",
+        // Par défaut, `client_uri` doit avoir la même origine que le client_id. Muse publie son
+        // document sur platform.muse.ai avec un `client_uri` sur muse.ai : on ne garde la
+        // contrainte que sur les adresses de retour. `client_uri` n'est qu'un lien de
+        // présentation, jamais suivi par le serveur, et seuls les hôtes de la liste blanche
+        // peuvent se présenter.
+        originBoundFields: ORIGIN_BOUND_CLIENT_FIELDS,
         isMetadataDocumentUrlAllowed: (clientIdUrl) =>
           isAllowedClientMetadataUrl(clientIdUrl, allowedClientHosts),
       }),
