@@ -145,7 +145,7 @@ export async function getToolDetails(params: GetToolDetailsParams) {
     delivery_price: tool.delivery_price ?? null,
     coaching: tool.training_yn ?? false,
     coaching_price: tool.training_price ?? null,
-    owner_name: tool.owner_name ?? null,
+    // Pas de prénom du propriétaire : une fiche se compare sans donnée personnelle.
     owner_is_pro: tool.owner_role === "OwnerPro",
     owner_is_super_loueur: tool.owner_is_super_loueur === true,
     images: tool.images ?? [],
