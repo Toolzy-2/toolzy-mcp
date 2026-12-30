@@ -311,7 +311,8 @@ export function registerAuthenticatedTools(server: McpServer): void {
           .optional()
           .describe("Remise longue durée, ou null pour la supprimer"),
       },
-      annotations: writeTool("Modifier le tarif d'une annonce", { idempotent: true, reachesOthers: false }),
+      // L'annonce est publique : le nouveau tarif est visible de tous sur toolzy.io.
+      annotations: writeTool("Modifier le tarif d'une annonce", { idempotent: true, reachesOthers: true }),
     },
     async (args, extra) =>
       runAsUser("update_my_listing", extra.authInfo, (session) =>

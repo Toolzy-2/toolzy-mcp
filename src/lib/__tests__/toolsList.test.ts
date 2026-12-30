@@ -37,4 +37,9 @@ describe("tools/list vu par un client", () => {
       expect(typeof tool.annotations?.destructiveHint, tool.name).toBe("boolean");
     }
   });
+
+  it("marque comme ouverts sur l'extérieur les outils dont l'effet est visible d'autrui", async () => {
+    const open = (await listTools()).filter((tool) => tool.annotations?.openWorldHint).map((tool) => tool.name);
+    expect(open.sort()).toEqual(["send_message", "update_my_listing"]);
+  });
 });
