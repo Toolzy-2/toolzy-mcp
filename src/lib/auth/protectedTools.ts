@@ -13,6 +13,20 @@ export const PROTECTED_TOOLS: Readonly<Record<string, readonly string[]>> = Obje
   update_my_listing: ["listings:write"],
 });
 
+/** Mode d'accès d'un outil, au format attendu par les clients MCP (ChatGPT). */
+export type SecurityScheme = { type: "noauth" } | { type: "oauth2"; scopes: string[] };
+
+/**
+ * Déclaration d'accès publiée avec chaque outil dans `tools/list` : un client
+ * sait ainsi, avant tout appel, quels outils marchent sans connexion et
+ * lesquels demandent un compte. Déduite de la table ci-dessus, seule source
+ * de vérité ; le contrôle réel reste fait par la route.
+ */
+export function securityMeta(toolName: string): { securitySchemes: SecurityScheme[] } {
+  const scopes = PROTECTED_TOOLS[toolName];
+  return { securitySchemes: scopes ? [{ type: "oauth2", scopes: [...scopes] }] : [{ type: "noauth" }] };
+}
+
 export type AccessDecision =
   | { kind: "allow" }
   | { kind: "unauthenticated"; scopes: string[] }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { readOnlyTool, writeTool } from "./toolAnnotations";
+import { securityMeta } from "./auth/protectedTools";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -131,8 +132,9 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "whoami",
     {
+      _meta: securityMeta("whoami"),
       title: "Mon compte Toolzy",
-      description: "Renvoie l'identité du compte Toolzy connecté (prénom, type de compte particulier ou professionnel, statut Loueur de Confiance).",
+      description: "Renvoie l'identité du compte Toolzy connecté : adresse e-mail, prénom, type de compte (particulier ou professionnel) et statut Loueur de Confiance.",
       inputSchema: {},
       annotations: readOnlyTool("Mon compte Toolzy"),
     },
@@ -142,6 +144,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "list_my_reservations",
     {
+      _meta: securityMeta("list_my_reservations"),
       title: "Mes réservations",
       description:
         "Liste les réservations de l'utilisateur connecté, comme locataire (outils qu'il loue) et comme propriétaire (ses outils loués par d'autres). " +
@@ -166,6 +169,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "list_my_conversations",
     {
+      _meta: securityMeta("list_my_conversations"),
       title: "Mes conversations",
       description:
         "Liste les conversations Toolzy de l'utilisateur connecté, les plus récentes d'abord, avec l'interlocuteur, l'outil concerné, le dernier message et le nombre de messages non lus. " +
@@ -185,6 +189,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "get_conversation_messages",
     {
+      _meta: securityMeta("get_conversation_messages"),
       title: "Lire une conversation",
       description:
         "Renvoie les derniers messages d'une conversation de l'utilisateur connecté, du plus ancien au plus récent. " +
@@ -204,6 +209,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "find_conversation",
     {
+      _meta: securityMeta("find_conversation"),
       title: "Retrouver une conversation",
       description:
         "Vérifie s'il existe déjà une conversation entre l'utilisateur connecté et le propriétaire d'une annonce (listing_url), ou l'autre partie d'une de ses réservations (reservation_id). " +
@@ -230,6 +236,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "send_message",
     {
+      _meta: securityMeta("send_message"),
       title: "Envoyer un message",
       description:
         "Envoie un message au nom de l'utilisateur connecté. Destinataire, exactement un des trois : " +
@@ -264,6 +271,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "list_my_listings",
     {
+      _meta: securityMeta("list_my_listings"),
       title: "Mes annonces",
       description:
         "Liste les annonces dont l'utilisateur connecté est propriétaire, avec leur statut (en ligne, en pause, en modération), " +
@@ -280,6 +288,7 @@ export function registerAuthenticatedTools(server: McpServer): void {
   server.registerTool(
     "update_my_listing",
     {
+      _meta: securityMeta("update_my_listing"),
       title: "Modifier le tarif d'une annonce",
       description:
         "Modifie le tarif et/ou la caution d'une annonce dont l'utilisateur connecté est propriétaire. Ne passez que les champs à changer. " +

@@ -83,6 +83,8 @@ describe("find_conversation", () => {
       conversation_id: null,
       can_start_new: true,
     });
+    // Le prénom du propriétaire n'est pas divulgué tant qu'aucun échange n'existe avec lui.
+    expect((await findConversation(scripted(listing, []).session, { listingUrl: "perceuse-bosch" })).with).toBeNull();
 
     const paused = scripted({ ...listing, paused_by_user: true }, []);
     expect(await findConversation(paused.session, { listingUrl: "perceuse-bosch" })).toMatchObject({

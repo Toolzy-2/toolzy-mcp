@@ -7,10 +7,11 @@ import { PROTECTED_TOOLS } from "../auth/protectedTools";
 type Handler = (args: unknown, extra: { authInfo?: unknown }) => Promise<{ isError?: boolean }>;
 
 const capture = (register: (server: McpServer) => void) => {
-  const tools = new Map<string, { annotations?: { readOnlyHint?: boolean }; handler: Handler }>();
+  type Config = { annotations?: { readOnlyHint?: boolean }; _meta?: { securitySchemes?: unknown } };
+  const tools = new Map<string, { annotations?: { readOnlyHint?: boolean }; meta?: Config["_meta"]; handler: Handler }>();
   const server = {
-    registerTool: (name: string, config: { annotations?: { readOnlyHint?: boolean } }, handler: Handler) => {
-      tools.set(name, { annotations: config.annotations, handler });
+    registerTool: (name: string, config: Config, handler: Handler) => {
+      tools.set(name, { annotations: config.annotations, meta: config._meta, handler });
     },
   } as unknown as McpServer;
   register(server);
@@ -34,6 +35,18 @@ describe("outils connectés", () => {
   it("aucun outil public ne figure parmi les outils protégés", () => {
     const publicTools = capture(registerToolzyTools);
     for (const name of publicTools.keys()) expect(PROTECTED_TOOLS[name]).toBeUndefined();
+  });
+
+  it("chaque outil connecté déclare une connexion OAuth avec exactement ses scopes", () => {
+    for (const [name, tool] of tools) {
+      expect(tool.meta?.securitySchemes, name).toEqual([{ type: "oauth2", scopes: [...PROTECTED_TOOLS[name]] }]);
+    }
+  });
+
+  it("chaque outil public se déclare utilisable sans connexion", () => {
+    const publicTools = capture(registerToolzyTools);
+    expect(publicTools.size).toBe(3);
+    for (const [name, tool] of publicTools) expect(tool.meta?.securitySchemes, name).toEqual([{ type: "noauth" }]);
   });
 
   const WRITE_TOOLS = new Set(["send_message", "update_my_listing"]);
