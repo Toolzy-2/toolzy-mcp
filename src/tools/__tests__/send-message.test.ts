@@ -46,7 +46,8 @@ describe("send_message dans une conversation connue", () => {
 
     const result = await sendMessage(session, { target: { conversationId: CONV }, text: "  Bonjour, samedi 10h ?  " });
 
-    expect(result).toMatchObject({ status: "envoyé", message_id: "m-1", conversation_id: CONV, new_conversation: false });
+    expect(result).toMatchObject({ status: "envoyé", conversation_id: CONV, new_conversation: false });
+    expect(result).not.toHaveProperty("message_id");
     expect(queries.find((q) => q.table === "conversations")?.calls).toContainEqual(["contains", "participants", [ME]]);
     expect(byOp(queries, "messages", "insert")[0].calls).toContainEqual([
       "insert",

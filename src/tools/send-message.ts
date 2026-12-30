@@ -23,7 +23,7 @@ export class LinksNotAllowedError extends Error {
 export type MessageTarget = { conversationId: string } | ConversationTarget;
 
 export type SendMessageResult =
-  | { status: "envoyé"; conversation_id: string; new_conversation: boolean; message_id: string; sent_at: string; note: string }
+  | { status: "envoyé"; conversation_id: string; new_conversation: boolean; sent_at: string; note: string }
   | { status: "doublon_ignoré"; conversation_id: string; note: string };
 
 function validateText(text: string): string {
@@ -103,7 +103,6 @@ export async function sendMessage(
     status: "envoyé",
     conversation_id: conversationId,
     new_conversation: created,
-    message_id: inserted.id,
     sent_at: inserted.created_at,
     note:
       "Le message passe par la modération automatique de Toolzy (quelques secondes) avant d'être visible et notifié au destinataire. Les coordonnées éventuelles sont masquées.",

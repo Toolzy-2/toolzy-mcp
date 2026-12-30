@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { readOnlyTool } from "./toolAnnotations";
+import { securityMeta } from "./auth/protectedTools";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { searchTools } from "../tools/search-tools";
 import { getToolDetails } from "../tools/get-tool-details";
@@ -24,6 +25,7 @@ export function registerToolzyTools(server: McpServer, options: { readonly logSo
   server.registerTool(
     "search_tools",
     {
+      _meta: securityMeta("search_tools"),
       title: "Rechercher des outils",
       annotations: readOnlyTool("Rechercher des outils"),
       description:
@@ -68,6 +70,7 @@ export function registerToolzyTools(server: McpServer, options: { readonly logSo
   server.registerTool(
     "get_tool_details",
     {
+      _meta: securityMeta("get_tool_details"),
       title: "Détails d'un outil",
       annotations: readOnlyTool("Détails d'un outil"),
       description:
@@ -85,6 +88,7 @@ export function registerToolzyTools(server: McpServer, options: { readonly logSo
   server.registerTool(
     "check_availability",
     {
+      _meta: securityMeta("check_availability"),
       title: "Vérifier la disponibilité",
       annotations: readOnlyTool("Vérifier la disponibilité"),
       description:

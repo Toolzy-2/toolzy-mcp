@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth/client";
  * Boutons de réponse. Le plugin client joint lui-même la demande signée
  * (oauth_query) lue dans l'URL ; le serveur la vérifie à nouveau.
  */
-export function ConsentForm() {
+export function ConsentForm({ allow, deny, answerError }: { allow: string; deny: string; answerError: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -25,14 +25,14 @@ export function ConsentForm() {
   return (
     <>
       <button id="autoriser" className={styles.primary} onClick={() => answer(true)} disabled={loading}>
-        <span>Autoriser</span>
+        <span>{allow}</span>
       </button>
       <button id="refuser" className={styles.secondary} onClick={() => answer(false)} disabled={loading}>
-        <span>Refuser</span>
+        <span>{deny}</span>
       </button>
       {error && (
         <p className={styles.error} role="alert" style={{ marginTop: 16 }}>
-          Réponse impossible pour le moment. Réessayez.
+          {answerError}
         </p>
       )}
     </>

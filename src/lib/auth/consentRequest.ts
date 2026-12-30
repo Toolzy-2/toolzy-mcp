@@ -1,17 +1,10 @@
 import type { TOOLZY_SCOPES } from "./env";
+import { CONSENT_COPY, type ConsentLanguage } from "./consentCopy";
 
 type ToolzyScope = (typeof TOOLZY_SCOPES)[number];
 
-/** Libellé affiché à l'utilisateur pour chaque scope Toolzy. */
-export const SCOPE_LABELS: Readonly<Record<ToolzyScope, string>> = Object.freeze({
-  "profile:read": "Voir votre profil",
-  "reservations:read": "Voir vos réservations",
-  "reservations:write": "Gérer vos réservations",
-  "messages:read": "Lire vos messages",
-  "messages:write": "Envoyer des messages en votre nom",
-  "listings:read": "Voir vos annonces",
-  "listings:write": "Modifier vos annonces",
-});
+/** Libellé affiché à l'utilisateur pour chaque scope Toolzy (français ; les autres langues sont dans consentCopy). */
+export const SCOPE_LABELS: Readonly<Record<ToolzyScope, string>> = CONSENT_COPY.fr.scopes;
 
 export type ConsentRequest =
   | { ok: true; clientId: string; redirectHost: string; scopes: ToolzyScope[] }
@@ -54,10 +47,10 @@ function hostOf(value: string | null): string | null {
 }
 
 /** Nom lisible de l'application : son nom déclaré, sinon l'hôte de son identifiant CIMD. */
-export function describeApp(clientId: string, clientName: string | undefined): string {
+export function describeApp(clientId: string, clientName: string | undefined, language: ConsentLanguage = "fr"): string {
   const name = clientName?.trim();
   if (name) return name;
-  return hostOf(clientId) ?? "Une application";
+  return hostOf(clientId) ?? CONSENT_COPY[language].genericApp;
 }
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
@@ -68,8 +61,7 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
  * domaine en ligne est affiché tel quel pour repérer une application qui se
  * ferait passer pour une autre.
  */
-export function describeRedirect(redirectHost: string, appName: string): string {
-  return LOOPBACK_HOSTS.has(redirectHost.toLowerCase())
-    ? `Vous serez ensuite renvoyé vers ${appName} sur cet ordinateur.`
-    : `Vous serez ensuite renvoyé vers ${redirectHost}.`;
+export function describeRedirect(redirectHost: string, appName: string, language: ConsentLanguage = "fr"): string {
+  const copy = CONSENT_COPY[language];
+  return LOOPBACK_HOSTS.has(redirectHost.toLowerCase()) ? copy.redirectLocal(appName) : copy.redirectOnline(redirectHost);
 }

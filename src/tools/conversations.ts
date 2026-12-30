@@ -159,7 +159,8 @@ export async function findExistingConversation(session: UserSession, counterpart
 export interface FindConversationResult {
   exists: boolean;
   conversation_id: string | null;
-  with: string;
+  /** Prénom de l'autre partie, seulement si une conversation existe déjà avec elle. */
+  with: string | null;
   tool: string | null;
   /** Si aucune conversation n'existe : send_message peut-il en ouvrir une ? */
   can_start_new: boolean;
@@ -169,25 +170,23 @@ export interface FindConversationResult {
 /** Vérifie s'il existe déjà une conversation, sans rien écrire. */
 export async function findConversation(session: UserSession, target: ConversationTarget): Promise<FindConversationResult> {
   const counterpart = await resolveCounterpart(session, target);
-  const [conversationId, names] = await Promise.all([
-    findExistingConversation(session, counterpart),
-    firstNamesOf(session.db, [counterpart.userId]),
-  ]);
-  const base = {
-    with: names.get(counterpart.userId) ?? "un utilisateur Toolzy",
-    tool: counterpart.toolName,
-  };
+  const conversationId = await findExistingConversation(session, counterpart);
+  const base = { tool: counterpart.toolName };
   if (conversationId) {
+    const names = await firstNamesOf(session.db, [counterpart.userId]);
     return {
       ...base,
+      with: names.get(counterpart.userId) ?? "un utilisateur Toolzy",
       exists: true,
       conversation_id: conversationId,
       can_start_new: false,
       note: "Une conversation existe : lisez-la avec get_conversation_messages, répondez avec send_message et ce conversation_id.",
     };
   }
+  // Sans conversation existante, le prénom d'un propriétaire inconnu de l'utilisateur n'est pas renvoyé.
   return {
     ...base,
+    with: null,
     exists: false,
     conversation_id: null,
     can_start_new: counterpart.canStart,
