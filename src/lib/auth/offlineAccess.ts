@@ -44,3 +44,32 @@ export async function advertiseOfflineAccess(response: Response): Promise<Respon
     headers,
   });
 }
+
+/**
+ * Clients qui ne demandent jamais `offline_access` alors qu'ils savent
+ * renouveler un jeton. ChatGPT ne reprend ni le défi `WWW-Authenticate` ni
+ * `baseScopes` de son `mcp.json` : sa connexion tombait au bout d'une heure.
+ */
+const CLIENTS_FORGETTING_OFFLINE_ACCESS: ReadonlySet<string> = new Set(["https://chatgpt.com/oauth/client.json"]);
+
+const AUTHORIZE_PATH_SUFFIX = "/oauth2/authorize";
+
+/**
+ * Ajoute `offline_access` à la demande d'autorisation d'un client connu pour
+ * l'oublier. Le droit apparaît sur l'écran d'accord comme n'importe quel
+ * autre. Toute autre requête est rendue telle quelle.
+ */
+export function requestOfflineAccess(request: Request): Request {
+  const url = new URL(request.url);
+  if (!url.pathname.endsWith(AUTHORIZE_PATH_SUFFIX)) return request;
+
+  const clientId = url.searchParams.get("client_id");
+  if (!clientId || !CLIENTS_FORGETTING_OFFLINE_ACCESS.has(clientId)) return request;
+
+  const scopes = url.searchParams.get("scope")?.split(" ").filter(Boolean) ?? [];
+  if (scopes.length === 0 || scopes.includes(OFFLINE_ACCESS_SCOPE)) return request;
+
+  const rewritten = new URL(url);
+  rewritten.searchParams.set("scope", withOfflineAccess(scopes).join(" "));
+  return new Request(rewritten, request);
+}
